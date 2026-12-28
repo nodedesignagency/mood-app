@@ -136,8 +136,10 @@ export function StrideScreen({ onBack }: { onBack: () => void }) {
           style={[
             styles.content,
             {
-              paddingTop: Math.max(insets.top, 44) + 8,
-              paddingBottom: Math.max(insets.bottom, 24) + 14,
+              // No status bar or home indicator to clear inside the frame, and
+              // a short desktop window needs the room.
+              paddingTop: framed ? 22 : Math.max(insets.top, 44) + 8,
+              paddingBottom: framed ? 24 : Math.max(insets.bottom, 24) + 14,
             },
           ]}
         >
