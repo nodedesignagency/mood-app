@@ -22,11 +22,15 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import { MoodCheckInScreen } from './src/screens/MoodCheckInScreen';
 import { MoodCheckInLightScreen } from './src/screens/MoodCheckInLightScreen';
+import { StrideScreen } from './src/screens/StrideScreen';
+import { STRIDE_FONTS } from './src/theme/stride';
 
-/** Which design direction opens by default. */
-const DEFAULT_VERSION: Version = 'v2';
+/** Which screen opens by default. */
+const DEFAULT_VERSION: Version = 'stride';
 
-type Version = 'v1' | 'v2';
+/** Two directions for the mood check-in, and Stride, a separate study. */
+const VERSIONS = ['v1', 'v2', 'stride'] as const;
+type Version = (typeof VERSIONS)[number];
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -40,6 +44,7 @@ export default function App() {
     Nunito_600SemiBold,
     Nunito_700Bold,
     Nunito_800ExtraBold,
+    ...STRIDE_FONTS,
   });
 
   const [version, setVersion] = useState<Version>(DEFAULT_VERSION);
@@ -51,8 +56,15 @@ export default function App() {
         {/* Hold on a flat colour rather than flashing an unstyled screen. */}
         {fontsLoaded ? (
           <View style={styles.root}>
-            {version === 'v1' ? <MoodCheckInScreen /> : <MoodCheckInLightScreen />}
-            <VersionToggle version={version} onChange={setVersion} />
+            {version === 'v1' && <MoodCheckInScreen />}
+            {version === 'v2' && <MoodCheckInLightScreen />}
+            {version === 'stride' ? (
+              // Stride has its own header where the toggle would sit; its back
+              // button is the way out.
+              <StrideScreen onBack={() => setVersion('v2')} />
+            ) : (
+              <VersionToggle version={version} onChange={setVersion} />
+            )}
           </View>
         ) : (
           <View style={styles.root} />
@@ -63,8 +75,8 @@ export default function App() {
 }
 
 /**
- * Temporary review affordance for comparing the two design directions on a
- * real device. Delete once a direction is chosen.
+ * Temporary review affordance for moving between screens on a real device.
+ * Delete once a direction is chosen.
  */
 function VersionToggle({
   version,
@@ -78,7 +90,7 @@ function VersionToggle({
 
   return (
     <View style={[styles.toggle, { top: insets.top + 4 }]}>
-      {(['v1', 'v2'] as const).map((v) => {
+      {VERSIONS.map((v) => {
         const active = v === version;
         return (
           <Pressable

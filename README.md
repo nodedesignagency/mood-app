@@ -2,9 +2,12 @@
 
 A daily mood check-in, built with Expo + React Native.
 
-This repo contains the **mood selector** screen in two design directions. The
-app opens on v2; the `V1 / V2` pill at the top switches between them on device
-(a temporary review affordance — delete it once a direction is picked).
+This repo contains the **mood selector** screen in two design directions, plus
+**Stride**, a separate interactive study described [below](#stride). The app
+currently opens on Stride; its back button leads to the mood screens, where the
+`V1 / V2 / STRIDE` pill at the top switches between all three (a temporary
+review affordance — delete it once a direction is picked). To open on something
+else, change `DEFAULT_VERSION` in `App.tsx`.
 
 - **v1 — dark** (`MoodCheckInScreen`): near-black, mood-tinted background,
   serif hero, colour-chip stops.
@@ -58,6 +61,13 @@ src/
   components/Mascot.tsx    placeholder mascot; every feature morphs with mood
   components/MoodBackdrop.tsx  mood-reactive background and radial bloom
   screens/MoodCheckInScreen.tsx
+
+  lib/horse.ts             Stride: the horse's skeleton and gaits
+  lib/mosaic.ts            Stride: pose → grid of tiles
+  theme/stride.ts          Stride: grid, colours, the money scale
+  components/TileAtlas.ts  Stride: every lettered tile, drawn once
+  components/HorseStage.tsx, MosaicSlider.tsx, MoneyReadout.tsx
+  screens/StrideScreen.tsx
 ```
 
 ## The mascot is a placeholder
@@ -67,6 +77,35 @@ face morphs *between* moods instead of cutting between five drawings. When the
 real illustrated mascot lands it can keep the same two props (`progress`,
 `pressed`) and reuse the interpolation curves already tuned here.
 
+## Stride
+
+"How much a month?" You drag an amount and a horse made of letters answers:
+at $5 it is a foal at a walk, at $300 a horse at a gallop, at $500 flat out.
+
+As in the mood selector there is one continuous value, `position`, 0 → 1. The
+dollars, the tiles in the track, the gait, the wind and the size of the horse
+are all read from it.
+
+- **The horse is a skeleton, not frames.** `poseHorse` turns a stride phase and
+  an effort into about 25 tapered capsules, and `rasterise` turns those into
+  tiles. Walk, trot and gallop are the same legs with different landing times,
+  so there is no cut between them. Neither file imports React Native, so both
+  can be checked in Node.
+- **One grid.** 60 columns across the phone, with the same cell in the horse
+  and the slider. The gutter is three cells, which is why everything lines up.
+- **The scale is quadratic.** Small amounts get more of the track; $300 sits at
+  77% of it. See `amountAt`.
+- **Nothing renders in React while you drag.** Both canvases and the number are
+  Skia pictures recorded on the UI thread, one `drawAtlas` call per canvas.
+
+Also: press the horse and its tiles part around your finger, tap it and it
+jumps. Continue counts the amount up to a year. With Reduce Motion on, the horse
+holds a pose and only changes when the amount does.
+
+One trap, since it fails silently: helpers *inside* a worklet that write to its
+variables must not be marked `'worklet'` themselves. They would get a copy, and
+the horse disappears.
+
 ## Running it
 
 ```bash
@@ -74,5 +113,6 @@ npm install
 npx expo start          # then scan the QR with Expo Go
 ```
 
-`npx expo start --web` renders, but has no haptics and mouse-drag feel differs
-from thumb-drag. Judge the springs on a phone.
+`npm run web` renders, but has no haptics and mouse-drag feel differs from
+thumb-drag. Judge the springs on a phone. (Use the script rather than
+`npx expo start --web`: it first copies in the WebAssembly file Skia needs.)

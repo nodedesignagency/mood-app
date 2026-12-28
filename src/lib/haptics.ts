@@ -24,3 +24,9 @@ export function confirmHaptic() {
   if (Platform.OS === 'web') return;
   quiet(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
 }
+
+/** The lightest tick, for a slider passing a detent. */
+export function detentHaptic() {
+  if (Platform.OS === 'web') return;
+  quiet(Haptics.selectionAsync());
+}
